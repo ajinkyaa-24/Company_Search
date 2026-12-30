@@ -1,8 +1,10 @@
 import { getCompanies, type Company } from "@/lib/companies";
 import { cleanName, type CleanName } from "./clean";
 import { scoreName } from "./score";
+import { suggestNames } from "./suggest";
 
 export const PAGE_SIZE = 20;
+const MIN_NUMBER_LENGTH = 4;
 
 export type SearchInput = {
   query: string;
@@ -13,13 +15,28 @@ export type SearchInput = {
 
 export type MatchedOn = "name" | "old_name" | "number";
 
-export type SearchResult = { company: Company; matchedOn: MatchedOn };
+// Why there are no results. The page uses this to choose its message.
+export type Reason =
+  | "empty" // nothing typed and no filter chosen
+  | "too_short" // one character, symbols only, or under 4 characters of a number
+  | "too_generic" // only words like "private limited"
+  | "no_match"
+  | "filtered_out"; // there are matches, but the filters hide them
+
+export type SearchResult = {
+  company: Company;
+  matchedOn: MatchedOn | null; // null when only filters were used
+  sameNameCount: number; // companies with this exact name, including this one
+};
 
 export type SearchOutput = {
   results: SearchResult[];
   total: number;
   page: number;
   pageSize: number;
+  totalWithoutFilters: number;
+  reason: Reason | null; // null when there are matches
+  suggestions: string[];
 };
 
 // Groups in the order they are shown. A lower number comes first.
@@ -28,7 +45,9 @@ const EXACT_NAME = 2;
 const EXACT_OLD_NAME = 3;
 const PARTIAL = 4;
 
-type Match = SearchResult & {
+type Match = {
+  company: Company;
+  matchedOn: MatchedOn | null;
   group: number;
   score: number;
   sameText: boolean; // typed exactly as written, including brackets
@@ -53,28 +72,84 @@ function getSearchable(): SearchableCompany[] {
   return searchable;
 }
 
+let nameCounts: Map<string, number> | null = null;
+
+// Counts how many companies have each exact name, once.
+function getNameCounts(): Map<string, number> {
+  if (!nameCounts) {
+    nameCounts = new Map();
+    for (const { name } of getCompanies()) {
+      nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+    }
+  }
+  return nameCounts;
+}
+
 export function searchCompanies(input: SearchInput): SearchOutput {
-  const page = input.page ?? 1;
-  const matches = findMatches(input.query)
-    .filter(({ company }) => !input.state || company.state === input.state)
-    .filter(({ company }) => !input.status || company.status === input.status)
-    .sort(compareMatches);
+  const { query, state, status, page = 1 } = input;
+  const hasFilter = Boolean(state || status);
+
+  const problem = findProblem(query, hasFilter);
+  const allMatches = problem ? [] : findMatches(query);
+  const matches = allMatches
+    .filter(({ company }) => !state || company.state === state)
+    .filter(({ company }) => !status || company.status === status)
+    .sort(query.trim() === "" ? compareAToZ : compareMatches);
+
+  let reason: Reason | null = problem;
+  if (!problem && allMatches.length === 0) reason = "no_match";
+  else if (!problem && matches.length === 0) reason = "filtered_out";
 
   const start = (page - 1) * PAGE_SIZE;
   return {
-    results: matches
-      .slice(start, start + PAGE_SIZE)
-      .map(({ company, matchedOn }) => ({ company, matchedOn })),
+    results: matches.slice(start, start + PAGE_SIZE).map(({ company, matchedOn }) => ({
+      company,
+      matchedOn,
+      sameNameCount: getNameCounts().get(company.name) ?? 1,
+    })),
     total: matches.length,
     page,
     pageSize: PAGE_SIZE,
+    totalWithoutFilters: allMatches.length,
+    reason,
+    suggestions: reason === "no_match" ? suggestNames(query) : [],
   };
 }
 
+// No company name contains a digit, so a digit means a company number.
+const isNumberSearch = (query: string) => /\d/.test(query);
+const cleanNumber = (query: string) => query.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+// Spots a query that is not worth searching, and says why.
+function findProblem(query: string, hasFilter: boolean): Reason | null {
+  if (query.trim() === "") return hasFilter ? null : "empty";
+  if (isNumberSearch(query)) {
+    return cleanNumber(query).length < MIN_NUMBER_LENGTH ? "too_short" : null;
+  }
+
+  // Letters of any language count, so Hindi text is "no match", not "too short".
+  const letters = query.match(/\p{L}/gu) ?? [];
+  if (letters.length < 2) return "too_short";
+
+  const { meaningful, legal } = cleanName(query);
+  return meaningful.length === 0 && legal.length > 0 ? "too_generic" : null;
+}
+
 function findMatches(query: string): Match[] {
-  // No company name contains a digit, so a digit means a company number.
-  if (/\d/.test(query)) {
-    const typed = query.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (query.trim() === "") {
+    // Only filters were chosen, so start from every company.
+    return getCompanies().map((company) => ({
+      company,
+      matchedOn: null,
+      group: PARTIAL,
+      score: 0,
+      sameText: false,
+      legalWords: 0,
+    }));
+  }
+
+  if (isNumberSearch(query)) {
+    const typed = cleanNumber(query);
     return getCompanies().flatMap((company) => matchNumber(typed, company) ?? []);
   }
 
@@ -95,8 +170,8 @@ function matchNumber(typed: string, company: Company): Match | null {
   });
 
   if (typed === number) return match(EXACT_NUMBER, 100);
-  if (typed.length >= 4 && number.endsWith(typed)) return match(PARTIAL, 100);
-  if (typed.length >= 4 && number.includes(typed)) return match(PARTIAL, 90);
+  if (typed.length >= MIN_NUMBER_LENGTH && number.endsWith(typed)) return match(PARTIAL, 100);
+  if (typed.length >= MIN_NUMBER_LENGTH && number.includes(typed)) return match(PARTIAL, 90);
 
   if (typed.length === number.length) {
     const wrong = [...typed].filter((char, i) => char !== number[i]).length;
@@ -148,4 +223,8 @@ function compareMatches(a: Match, b: Match): number {
     b.company.incorporated.localeCompare(a.company.incorporated) || // newest first
     a.company.companyNumber.localeCompare(b.company.companyNumber)
   );
+}
+
+function compareAToZ(a: Match, b: Match): number {
+  return a.company.name.localeCompare(b.company.name) || compareMatches(a, b);
 }

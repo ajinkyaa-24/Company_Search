@@ -95,3 +95,12 @@ export function getCompanies(): Company[] {
   }
   return cachedCompanies;
 }
+
+// The values a user can filter by, taken from the data itself.
+export function getStates(): string[] {
+  return [...new Set(getCompanies().map((company) => company.state))].sort();
+}
+
+export function getStatuses(): string[] {
+  return [...new Set(getCompanies().map((company) => company.status))].sort();
+}

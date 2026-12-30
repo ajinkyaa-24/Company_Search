@@ -3,7 +3,7 @@ const EXACT = 100;
 const STARTS_WITH = 90;
 const CLOSE_SPELLING = 90; // minus 10 for each mistake
 
-function allowedMistakes(typed: string): number {
+export function allowedMistakes(typed: string): number {
   if (typed.length < 4) return 0;
   if (typed.length <= 5) return 1;
   if (typed.length <= 8) return 2;
