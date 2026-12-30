@@ -132,6 +132,40 @@ describe("name search rules", () => {
     );
   });
 
+  test("Pvt Ltd typed without a space still means Private Limited", () => {
+    const expected = names("Manthan Logistics Private Limited");
+    for (const ending of ["PvtLtd", "pvtltd.", "PrivateLimited"]) {
+      expect(names(`Manthan Logistics ${ending}`), ending).toEqual(expected);
+    }
+  });
+
+  test("an apostrophe does not split a word in two", () => {
+    for (const query of ["manthan's logistics", "manthan’s logistics"]) {
+      expect(names(query)[0], query).toMatch(/^Manthan Logistics/);
+    }
+  });
+
+  test("common extra words are ignored", () => {
+    const name = "Manthan Logistics Private Limited";
+    for (const query of [`M/s ${name}`, `M/S. ${name}`, `The ${name}`, `${name} Company`]) {
+      expect(names(query), query).toEqual(names(name));
+    }
+    for (const query of [
+      "manthan and logistics",
+      "the manthan logistics",
+      "manthan logistics co.",
+      "manthan logistics & company",
+    ]) {
+      expect(names(query), query).toEqual(names("manthan logistics"));
+    }
+  });
+
+  test("no company name in the file contains an ignored word", () => {
+    for (const { name, oldName } of companies) {
+      expect(`${name} ${oldName}`).not.toMatch(/\b(m\/s|the|and|co|company)\b/i);
+    }
+  });
+
   test("a lone p is still the start of a name word", () => {
     const found = allResults("udayan p");
     expect(found.length).toBeGreaterThan(0);

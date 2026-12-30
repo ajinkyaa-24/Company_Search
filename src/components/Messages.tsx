@@ -84,7 +84,7 @@ export function NoResults({ query, reply, onSuggestion, onClearFilters }: NoResu
   if (reason === "too_generic") {
     return (
       <p className="panel break-words">
-        Many companies have &ldquo;{query}&rdquo; in their name. Add a distinctive word
+        &ldquo;{query}&rdquo; is not enough to find one company. Add a distinctive word
         from the name.
       </p>
     );

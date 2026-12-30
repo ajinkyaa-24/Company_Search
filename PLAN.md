@@ -11,7 +11,7 @@ Deadline: Friday 1 January 2027, 11:59 pm IST. One submission only.
 | 3. API | `/api/search` works live | Approved on laptop; live check in phase 7 |
 | 4. Search page | A usable page, plain styling | Approved |
 | 5. Design and phone | Polished on phone and laptop | Approved; real-phone check on the live link |
-| 6. Break it and fix it | All checks pass, README done | Not started |
+| 6. Break it and fix it | All checks pass, README done | Approved on laptop; live checks in phase 7 |
 | 7. Final deploy and submit | Four working links sent | Not started |
 
 Target: phases 1 to 5 on 31 December, phases 6 and 7 on 1 January.
@@ -100,7 +100,7 @@ Owner decision, 31 December: the first Vercel deploy waits until the whole proje
 
 **Name search**
 1. Clean: lower case, remove punctuation, treat Pvt as Private and Ltd as Limited.
-2. Separate legal words (private, limited, india) from meaningful words. Score on the meaningful words.
+2. Separate legal words (private, limited, india) from meaningful words. Score on the meaningful words. Ignore common extra words that no name contains: M/s, the, and, co, company (added in phase 6, approved by the owner).
 3. Compare each typed word with each name word: exact is best, then "starts with", then close spelling. Swapped neighbouring letters count as one mistake.
 4. Allowed mistakes by typed word length: under 4 letters 0; 4 to 5 letters 1; 6 to 8 letters 2; 9 or more 3.
 5. Every meaningful word typed must match something. Word order does not matter.
@@ -249,7 +249,7 @@ Also test: every one of the 600 company numbers finds its own company, and every
 
 **Goal:** find the problems before the reviewers do.
 
-**Test on the live link**
+**Test on the laptop first.** The owner chose to deploy last, so these are repeated on the live link in phase 7.
 - [ ] Every search in the phase 2 table
 - [ ] `private limited`, `india`, `a`, spaces only, `!!!`, an emoji
 - [ ] 5,000 pasted characters
@@ -269,6 +269,7 @@ Fix one problem at a time. Add a test for each search bug. Write down one real A
 # Phase 7: Final deploy and submit
 
 - [ ] Final code pushed; Vercel shows the latest commit as live
+- [ ] Phase 6 checks repeated on the live link, and the page tried on a real phone
 - [ ] Every AI chat about this project (Claude, Antigravity and any other) exported unedited to `ai-chats/` as `.md`
 - [ ] Each export opened and checked: the owner's own messages appear in full
 - [ ] No passwords, keys or private details in the repository

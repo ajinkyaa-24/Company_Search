@@ -10,6 +10,9 @@ export type CleanName = {
 const SHORT_FORMS: Record<string, string> = { pvt: "private", ltd: "limited" };
 const LEGAL_WORDS = ["private", "limited", "india"];
 
+// People often add these, but no company name in the data contains them.
+const IGNORED_WORDS = ["the", "and", "co", "company"];
+
 // Turns a name, or what the user typed, into words we can compare.
 // "Udayan Foods (India) Pvt. Ltd." -> udayan foods india private limited
 export function cleanName(text: string): CleanName {
@@ -17,9 +20,12 @@ export function cleanName(text: string): CleanName {
     .normalize("NFD")
     .replace(/\p{M}/gu, "") // é -> e
     .toLowerCase()
+    .replace(/\bm\/s\b/g, " ") // M/s, written before a company name on invoices
+    .replace(/['’]/g, "") // manthan's -> manthans
     .replace(/\(\s*p\s*\)/g, " private ") // (P) Ltd
+    .replace(/\b(pvt|private)(ltd|limited)\b/g, "$1 $2") // PvtLtd
     .split(/[^a-z0-9]+/)
-    .filter(Boolean)
+    .filter((word) => word && !IGNORED_WORDS.includes(word))
     .map((word) => SHORT_FORMS[word] ?? fixLegalWord(word))
     // "P Ltd": a lone "p" means private only when "limited" comes next.
     .map((word, i, all) => (word === "p" && all[i + 1] === "limited" ? "private" : word));

@@ -19,7 +19,7 @@ export type MatchedOn = "name" | "old_name" | "number";
 export type Reason =
   | "empty" // nothing typed and no filter chosen
   | "too_short" // one character, symbols only, or under 4 characters of a number
-  | "too_generic" // only words like "private limited"
+  | "too_generic" // only words like "private limited" or "the company"
   | "no_match"
   | "filtered_out"; // there are matches, but the filters hide them
 
@@ -131,8 +131,9 @@ function findProblem(query: string, hasFilter: boolean): Reason | null {
   const letters = query.match(/\p{L}/gu) ?? [];
   if (letters.length < 2) return "too_short";
 
-  const { meaningful, legal } = cleanName(query);
-  return meaningful.length === 0 && legal.length > 0 ? "too_generic" : null;
+  // Something was typed in English letters, but only legal or ignored words.
+  const onlyGeneric = cleanName(query).meaningful.length === 0 && /[a-z]/i.test(query);
+  return onlyGeneric ? "too_generic" : null;
 }
 
 function findMatches(query: string): Match[] {

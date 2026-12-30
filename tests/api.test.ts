@@ -92,7 +92,7 @@ describe("blank and unclear searches", () => {
     expect(body).toMatchObject({ ...nothing, reason: "too_short" });
   });
 
-  test.each(["private limited", "india", "(P) Ltd"])("%s is too generic", async (q) => {
+  test.each(["private limited", "india", "(P) Ltd", "the company", "M/s", "and co ltd"])("%s is too generic", async (q) => {
     const { status, body } = await call({ q });
     expect(status).toBe(200);
     expect(body).toMatchObject({ ...nothing, reason: "too_generic" });
@@ -141,9 +141,9 @@ describe("no results", () => {
   );
 
   test.each([
-    ["quillon steels company", /^Quillon Steels/],
+    ["quillon steels group", /^Quillon Steels/],
     ["zefirus logistic", /^Zephyrus Logistics/],
-    ["company steels quillon", /^Quillon Steels/], // any word order
+    ["group steels quillon", /^Quillon Steels/], // any word order
   ])("%s: no match, but the right name is suggested first", async (q, expected) => {
     const { body } = await call({ q });
     expect(body).toMatchObject({ ...nothing, reason: "no_match" });
