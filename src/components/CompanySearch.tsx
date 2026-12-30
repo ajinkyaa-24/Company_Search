@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Company } from "@/lib/companies";
+import type { Company, Count } from "@/lib/companies";
 import { isTooLong } from "@/lib/search/limits";
 import type { SearchOutput, SearchResult } from "@/lib/search/search";
 import { Filters } from "./Filters";
 import { FailedMessage, InvalidMessage, NoResults, TooLongMessage } from "./Messages";
+import { Overview } from "./Overview";
 import { Pagination } from "./Pagination";
 import { ResultCard } from "./ResultCard";
 import { SearchBox } from "./SearchBox";
@@ -51,7 +52,7 @@ function readAddressBar(): Search {
 const countText = (total: number) =>
   `${total} ${total === 1 ? "company" : "companies"} found`;
 
-type Props = { initialSearch: Search; states: string[]; statuses: string[] };
+type Props = { initialSearch: Search; states: Count[]; statuses: Count[] };
 
 export function CompanySearch({ initialSearch, states, statuses }: Props) {
   const [text, setText] = useState(initialSearch.q); // what is in the box now
@@ -162,6 +163,12 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
     window.scrollTo(0, 0);
   }
 
+  function browse(filter: { state: string } | { status: string }) {
+    changeSearch(filter, "push");
+    focusResults();
+    window.scrollTo(0, 0);
+  }
+
   function clearFilters() {
     changeSearch({ state: "", status: "", page: "1" }, "push");
     focusResults();
@@ -185,7 +192,9 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
 
   function renderAnswer() {
     if (tooLong) return <TooLongMessage length={[...search.q].length} />;
-    if (nothingAsked) return null; // the heading and search bar are enough
+    if (nothingAsked) {
+      return <Overview states={states} statuses={statuses} onChoose={browse} />;
+    }
     // Earlier results stay on screen, faded. Anything else gives way to outlines.
     const hasOldResults = answer?.kind === "found" && answer.reply.total > 0;
     if (!answer || (loading && !hasOldResults)) return <Skeleton />;
@@ -235,8 +244,8 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
       >
         <SearchBox value={text} loading={loading} onChange={handleTyping} />
         <Filters
-          states={states}
-          statuses={statuses}
+          states={states.map(({ name }) => name).sort()}
+          statuses={statuses.map(({ name }) => name).sort()}
           state={search.state}
           status={search.status}
           onChange={(changes) => changeSearch(changes, "push")}

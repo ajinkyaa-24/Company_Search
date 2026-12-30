@@ -12,7 +12,7 @@ Deadline: Friday 1 January 2027, 11:59 pm IST. One submission only.
 | 4. Search page | A usable page, plain styling | Approved |
 | 5. Design and phone | Polished on phone and laptop | Approved; real-phone check on the live link |
 | 6. Break it and fix it | All checks pass, README done | Approved on laptop; live checks in phase 7 |
-| 7. Final deploy and submit | Four working links sent | Not started |
+| 7. Final deploy and submit | Four working links sent | In progress |
 
 Target: phases 1 to 5 on 31 December, phases 6 and 7 on 1 January.
 
@@ -199,7 +199,7 @@ Also test: every one of the 600 company numbers finds its own company, and every
 
 | Situation | What the user sees |
 |---|---|
-| First visit | Only the heading and the search bar. The owner removed the intro text and examples after phase 6 |
+| First visit | A heading that says what the site is for, the search bar and a clickable overview in shades of blue: a row of status numbers, then a vertical bar graph of states. The owner removed the intro text and examples after phase 6, then added the overview because the page looked blank |
 | Loading | A light loading state, without the page jumping |
 | Too short or too generic | Ask for a distinctive word from the name |
 | Too long | Say the limit. Do not cut the text silently |
@@ -227,9 +227,9 @@ Also test: every one of the 600 company numbers finds its own company, and every
 - Font: Inter
 - Most important thing in a result: company name, then number and date
 
-Owner decision after phase 6: a bolder look around the same cards. A blue band at the top, a large search bar that stays in view while scrolling, card outlines while loading, and short movements that switch off for people who turn animations off. The owner also removed the visible company count and "made up" note; the page description still says the companies are made up.
+Owner decision after phase 6: a bolder look around the same cards. A blue band at the top, a large search bar that stays in view while scrolling, card outlines while loading, and short movements that switch off for people who turn animations off. A header (logo and links) and a footer (about, quick links, contact, copyright) were added at the owner's request. The contact details are sample data in `src/lib/site.ts`. The search box label is now only for screen readers, with a short hint inside the box. The owner also removed the "made up" note; the page description still says the companies are made up.
 
-Because the count is no longer on the page, check the live data with `/api/search?state=Delhi`: `totalWithoutFilters` must be 600.
+To check the live data, the first screen must say "browse all 600 companies". It is counted from the loaded CSV.
 
 **Build**
 - Consistent spacing, type sizes and colours, set in one place

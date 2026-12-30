@@ -104,3 +104,19 @@ export function getStates(): string[] {
 export function getStatuses(): string[] {
   return [...new Set(getCompanies().map((company) => company.status))].sort();
 }
+
+export type Count = { name: string; count: number };
+
+// How many companies each state and status has, largest first.
+export function getOverview(): { states: Count[]; statuses: Count[] } {
+  const countBy = (field: "state" | "status"): Count[] => {
+    const counts = new Map<string, number>();
+    for (const company of getCompanies()) {
+      counts.set(company[field], (counts.get(company[field]) ?? 0) + 1);
+    }
+    return [...counts]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  };
+  return { states: countBy("state"), statuses: countBy("status") };
+}
