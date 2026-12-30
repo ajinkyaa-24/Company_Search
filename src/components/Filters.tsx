@@ -9,14 +9,14 @@ type Props = {
 
 export function Filters({ states, statuses, state, status, onChange, onClear }: Props) {
   return (
-    <div className="grid grid-cols-2 items-end gap-3 sm:flex">
-      <label className="text-sm font-medium">
-        State
+    <div className="grid grid-cols-2 gap-2 md:flex">
+      <label>
+        <span className="sr-only">State</span>
         <select
           name="state"
           value={state}
           onChange={(event) => onChange({ state: event.target.value })}
-          className="field mt-1 block w-full font-normal"
+          className="field block w-full md:h-14"
         >
           <option value="">All states</option>
           {states.map((name) => (
@@ -25,13 +25,13 @@ export function Filters({ states, statuses, state, status, onChange, onClear }: 
         </select>
       </label>
 
-      <label className="text-sm font-medium">
-        Status
+      <label>
+        <span className="sr-only">Status</span>
         <select
           name="status"
           value={status}
           onChange={(event) => onChange({ status: event.target.value })}
-          className="field mt-1 block w-full font-normal"
+          className="field block w-full md:h-14"
         >
           <option value="">All statuses</option>
           {statuses.map((name) => (
@@ -41,7 +41,7 @@ export function Filters({ states, statuses, state, status, onChange, onClear }: 
       </label>
 
       {(state || status) && (
-        <button type="button" onClick={onClear} className="button col-span-2">
+        <button type="button" onClick={onClear} className="button col-span-2 md:h-14">
           Clear filters
         </button>
       )}

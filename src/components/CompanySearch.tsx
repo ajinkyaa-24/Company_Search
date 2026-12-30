@@ -5,10 +5,11 @@ import type { Company } from "@/lib/companies";
 import { isTooLong } from "@/lib/search/limits";
 import type { SearchOutput, SearchResult } from "@/lib/search/search";
 import { Filters } from "./Filters";
-import { FailedMessage, FirstVisit, InvalidMessage, NoResults, TooLongMessage } from "./Messages";
+import { FailedMessage, InvalidMessage, NoResults, TooLongMessage } from "./Messages";
 import { Pagination } from "./Pagination";
 import { ResultCard } from "./ResultCard";
 import { SearchBox } from "./SearchBox";
+import { Skeleton } from "./Skeleton";
 
 const TYPING_PAUSE_MS = 250;
 const TIMEOUT_MS = 10_000;
@@ -174,7 +175,7 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
   // One short sentence for screen readers, which read it out when it changes.
   function announcement(): string {
     if (tooLong) return "Your search is too long";
-    if (nothingAsked || loading || !answer) return "";
+    if (nothingAsked || !answer) return "";
     if (answer.kind === "failed") return "The search failed";
     if (answer.kind === "invalid") return answer.message;
     const { total, page } = answer.reply;
@@ -184,8 +185,10 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
 
   function renderAnswer() {
     if (tooLong) return <TooLongMessage length={[...search.q].length} />;
-    if (nothingAsked) return <FirstVisit onExample={searchFor} />;
-    if (!answer) return null;
+    if (nothingAsked) return null; // the heading and search bar are enough
+    // Earlier results stay on screen, faded. Anything else gives way to outlines.
+    const hasOldResults = answer?.kind === "found" && answer.reply.total > 0;
+    if (!answer || (loading && !hasOldResults)) return <Skeleton />;
     if (answer.kind === "failed") {
       return <FailedMessage onRetry={tryAgain} />;
     }
@@ -208,8 +211,8 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
       <>
         <p className="font-semibold">{countText(reply.total)}</p>
         <ul className="my-3 space-y-3">
-          {reply.results.map((company) => (
-            <ResultCard key={company.companyNumber} company={company} />
+          {reply.results.map((company, index) => (
+            <ResultCard key={company.companyNumber} company={company} index={index} />
           ))}
         </ul>
         <Pagination
@@ -224,13 +227,13 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
   return (
     <>
       <form
-        className="panel space-y-4"
+        className="search-bar"
         onSubmit={(event) => {
           event.preventDefault();
           changeSearch({}, "replace"); // Enter searches without waiting
         }}
       >
-        <SearchBox value={text} onChange={handleTyping} />
+        <SearchBox value={text} loading={loading} onChange={handleTyping} />
         <Filters
           states={states}
           statuses={statuses}
@@ -241,18 +244,15 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
         />
       </form>
 
-      {/* This line always takes up space, so the page does not jump. */}
-      <p className="my-2 h-6 text-muted">{loading && "Searching…"}</p>
       <p role="status" className="sr-only">
-        {announcement()}
+        {loading ? "Searching…" : announcement()}
       </p>
-      {/* While loading, the previous answer stays visible but faded. */}
       <div
         ref={resultsArea}
         role="region"
         aria-label="Search results"
         tabIndex={-1}
-        className={loading ? "opacity-60" : ""}
+        className={`py-8 transition-opacity ${loading ? "opacity-60" : ""}`}
       >
         {renderAnswer()}
       </div>

@@ -6,6 +6,7 @@
   --font-sans: var(--font-inter);
 
   --color-brand: #1d4ed8;
+  --color-brand-dark: #1e3a8a; /* the shade in the top band */
   --color-page: #f3f4f6; /* light grey behind everything */
   --color-ink: #111827; /* main text */
   --color-muted: #4b5563; /* less important text */
@@ -25,6 +26,11 @@
 }
 
 @layer base {
+  /* Keeps a focused button from hiding under the search bar. */
+  html {
+    scroll-padding-top: 10rem;
+  }
+
   body {
     @apply bg-page text-ink;
   }
@@ -38,11 +44,60 @@
 
 /* Shapes used in several places. min-h-11 is 44px, comfortable for a thumb. */
 @layer components {
+  .page-width {
+    @apply mx-auto max-w-5xl px-4;
+  }
+
+  /* The blue band. The faint lines suggest the pages of a register. */
+  .hero {
+    @apply bg-brand pt-12 pb-20 text-white sm:pt-20 sm:pb-28;
+    background-image:
+      repeating-linear-gradient(to bottom, transparent 0 39px, rgb(30 58 138 / 0.35) 39px 40px),
+      linear-gradient(120deg, var(--color-brand) 30%, var(--color-brand-dark));
+  }
+
+  /* Overlaps the band. On very short screens it scrolls away with the page. */
+  .search-bar {
+    @apply relative z-10 -mt-12 flex flex-col gap-2 rounded-2xl border border-line bg-white p-2 shadow-xl sm:-mt-14 sm:p-3 md:flex-row;
+  }
+  @media (min-height: 500px) {
+    .search-bar {
+      @apply sticky top-2;
+    }
+  }
+  .search-input {
+    @apply h-14 w-full rounded-lg border border-control bg-white pr-3 pl-12 text-lg transition-shadow placeholder:text-muted sm:text-xl;
+  }
+  .search-input:focus {
+    @apply border-brand;
+    box-shadow: 0 0 0 7px rgb(29 78 216 / 0.18);
+  }
+
+  .card {
+    @apply transition hover:-translate-y-0.5 hover:border-brand hover:shadow-lg;
+    animation: rise 0.3s ease-out backwards;
+  }
+  .icon-button {
+    @apply inline-flex size-11 cursor-pointer items-center justify-center rounded-lg hover:bg-page;
+  }
+
+  /* Most searches answer at once, so loading signs wait a moment to appear. */
+  .skeleton {
+    animation: appear 0.2s 0.15s backwards;
+  }
+  .shimmer {
+    background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%) 0 0 / 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  .spinner {
+    @apply size-5 rounded-full border-2 border-line border-t-brand;
+    animation: spin 0.8s linear infinite;
+  }
   .panel {
-    @apply rounded-lg border border-line bg-white p-4;
+    @apply rounded-xl border border-line bg-white p-4 shadow-sm sm:p-5;
   }
   .field {
-    @apply min-h-11 rounded-md border border-control bg-white px-3 py-2 text-base;
+    @apply min-h-11 rounded-lg border border-control bg-white px-3 py-2 text-base;
   }
   /* Safari ignores the height of its built-in lists, which left them too small
      to tap. Turning its style off means drawing the small arrow ourselves. */
@@ -52,9 +107,41 @@
     background-position: right 0.75rem center;
   }
   .button {
-    @apply min-h-11 cursor-pointer rounded-md border border-control bg-white px-4 py-2 font-medium text-brand hover:bg-page disabled:cursor-default disabled:text-muted disabled:opacity-60;
+    @apply min-h-11 cursor-pointer rounded-lg border border-control bg-white px-4 py-2 font-medium text-brand hover:bg-page disabled:cursor-default disabled:text-muted disabled:opacity-60;
   }
   .link {
     @apply min-h-11 cursor-pointer font-medium text-brand underline underline-offset-4 hover:no-underline;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* For people who ask their device for less movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

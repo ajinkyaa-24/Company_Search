@@ -1,20 +1,24 @@
-type Props = { value: string; onChange: (value: string) => void };
+import { Icon } from "./Icon";
 
-export function SearchBox({ value, onChange }: Props) {
+type Props = { value: string; loading: boolean; onChange: (value: string) => void };
+
+// Its visible label is in the blue band at the top, in page.tsx.
+export function SearchBox({ value, loading, onChange }: Props) {
   return (
-    <div>
-      <label htmlFor="q" className="mb-2 block font-semibold">
-        Company name, old name or company number
-      </label>
+    <div className="relative min-w-0 flex-1">
+      <span className="absolute inset-y-0 left-4 flex items-center text-brand">
+        {loading ? <span className="spinner" /> : <Icon name="search" />}
+      </span>
       <input
         id="q"
         name="q"
         type="search"
         autoComplete="off"
         spellCheck={false}
+        placeholder="Company name or number"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="field w-full text-lg"
+        className="search-input"
       />
     </div>
   );

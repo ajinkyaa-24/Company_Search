@@ -199,7 +199,7 @@ Also test: every one of the 600 company numbers finds its own company, and every
 
 | Situation | What the user sees |
 |---|---|
-| First visit | What can be searched, and 3 clickable examples: a misspelling, an old name, a number |
+| First visit | Only the heading and the search bar. The owner removed the intro text and examples after phase 6 |
 | Loading | A light loading state, without the page jumping |
 | Too short or too generic | Ask for a distinctive word from the name |
 | Too long | Say the limit. Do not cut the text silently |
@@ -226,6 +226,10 @@ Also test: every one of the 600 company numbers finds its own company, and every
 - Main colour: deep blue `#1D4ED8`, on white and light grey
 - Font: Inter
 - Most important thing in a result: company name, then number and date
+
+Owner decision after phase 6: a bolder look around the same cards. A blue band at the top, a large search bar that stays in view while scrolling, card outlines while loading, and short movements that switch off for people who turn animations off. The owner also removed the visible company count and "made up" note; the page description still says the companies are made up.
+
+Because the count is no longer on the page, check the live data with `/api/search?state=Delhi`: `totalWithoutFilters` must be 600.
 
 **Build**
 - Consistent spacing, type sizes and colours, set in one place

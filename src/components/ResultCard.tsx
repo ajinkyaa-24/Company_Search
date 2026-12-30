@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatCapital, formatDate } from "@/lib/format";
 import type { ResultItem } from "./CompanySearch";
+import { Icon } from "./Icon";
 
 const STATUS_COLOURS: Record<string, string> = {
   Active: "bg-active-pale text-active",
@@ -11,9 +12,15 @@ const STATUS_COLOURS: Record<string, string> = {
   "Under Liquidation": "bg-liquidation-pale text-liquidation",
 };
 
-export function ResultCard({ company }: { company: ResultItem }) {
+type Props = { company: ResultItem; index: number };
+
+export function ResultCard({ company, index }: Props) {
+  // Each card appears just after the one above it. The wait stops growing after
+  // 8 cards, so nobody waits for the end of the list.
+  const animationDelay = `${Math.min(index, 8) * 35}ms`;
+
   return (
-    <li className="panel">
+    <li className="panel card" style={{ animationDelay }}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <h2 className="text-lg font-bold sm:text-xl">{company.name}</h2>
         <p
@@ -72,23 +79,34 @@ function Detail({ label, className, children }: DetailProps) {
 }
 
 function CopyButton({ text }: { text: string }) {
-  const [label, setLabel] = useState("Copy");
+  const [result, setResult] = useState<"copied" | "failed" | null>(null);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      setLabel("Copied");
+      setResult("copied");
     } catch {
       // Browsers block copying on pages that are not secure (https).
-      setLabel("Could not copy");
+      setResult("failed");
     }
-    setTimeout(() => setLabel("Copy"), 2000);
+    setTimeout(() => setResult(null), 2000);
   }
 
   return (
-    <button type="button" onClick={copy} className="link text-sm">
-      <span aria-live="polite">{label}</span>
-      <span className="sr-only"> company number {text}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={`Copy company number ${text}`}
+        title="Copy"
+        className={`icon-button ${result === "copied" ? "text-active" : "text-brand"}`}
+      >
+        <Icon name={result === "copied" ? "tick" : "copy"} />
+      </button>
+      <span aria-live="polite" className={result === "failed" ? "text-sm" : "sr-only"}>
+        {result === "copied" && "Copied"}
+        {result === "failed" && "Could not copy"}
+      </span>
+    </>
   );
 }

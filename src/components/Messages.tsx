@@ -1,35 +1,6 @@
 import { MAX_QUERY_LENGTH } from "@/lib/search/limits";
 import type { SearchReply } from "./CompanySearch";
 
-const EXAMPLES = [
-  { query: "vasundhara chemicals", note: "a misspelt name" },
-  { query: "Lotusfield Healthcare Pvt Ltd", note: "an old name" },
-  { query: "104384", note: "the last 6 digits of a company number" },
-];
-
-export function FirstVisit({ onExample }: { onExample: (query: string) => void }) {
-  return (
-    <div className="panel">
-      <p>
-        Search by a company&apos;s current name, old name or company number. Spelling
-        does not have to be perfect. You can also choose a state or status to see every
-        company in it.
-      </p>
-      <p className="mt-4 font-semibold">Try one of these:</p>
-      <ul>
-        {EXAMPLES.map(({ query, note }) => (
-          <li key={query} className="mt-1 flex flex-wrap items-center gap-x-2">
-            <button type="button" onClick={() => onExample(query)} className="link">
-              {query}
-            </button>
-            <span className="text-muted">({note})</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export function TooLongMessage({ length }: { length: number }) {
   return (
     <p className="panel">
