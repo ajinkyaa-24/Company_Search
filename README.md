@@ -2,13 +2,13 @@
 
 A search page over 600 made-up Indian companies. People rarely type a company's registered name correctly, so it finds the right one even when the name is misspelt, out of date or shared by several companies. It is built for CAs, lawyers and business owners, on phones and laptops.
 
-**Live link:** to be added when the project is deployed
+**Live link:** https://company-search-beta.vercel.app
 
 ## What it does
 
 - Finds companies by current name, old name or company number, with spelling mistakes allowed
 - Shows the number, full date, state, status and capital, because 308 of the 600 companies share their exact name with another
-- Filters by state and status
+- Filters by state and status, with an overview on the first screen to browse by either one
 - Keeps the search in the address bar, so refresh, Back and shared links work
 - Explains what to try next when a search is too short, too general, too long, hidden by filters or has no match
 
