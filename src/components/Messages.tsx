@@ -9,20 +9,20 @@ const EXAMPLES = [
 
 export function FirstVisit({ onExample }: { onExample: (query: string) => void }) {
   return (
-    <div>
+    <div className="panel">
       <p>
         Search by a company&apos;s current name, old name or company number. Spelling
         does not have to be perfect. You can also choose a state or status to see every
         company in it.
       </p>
-      <p className="mt-4">Try one of these:</p>
-      <ul className="space-y-2">
+      <p className="mt-4 font-semibold">Try one of these:</p>
+      <ul>
         {EXAMPLES.map(({ query, note }) => (
-          <li key={query}>
-            <button type="button" onClick={() => onExample(query)} className="underline">
+          <li key={query} className="mt-1 flex flex-wrap items-center gap-x-2">
+            <button type="button" onClick={() => onExample(query)} className="link">
               {query}
-            </button>{" "}
-            ({note})
+            </button>
+            <span className="text-muted">({note})</span>
           </li>
         ))}
       </ul>
@@ -32,7 +32,7 @@ export function FirstVisit({ onExample }: { onExample: (query: string) => void }
 
 export function TooLongMessage({ length }: { length: number }) {
   return (
-    <p>
+    <p className="panel">
       Your search has {length} characters. The limit is {MAX_QUERY_LENGTH}. Please
       shorten it.
     </p>
@@ -41,9 +41,9 @@ export function TooLongMessage({ length }: { length: number }) {
 
 export function FailedMessage({ onRetry }: { onRetry: () => void }) {
   return (
-    <div>
+    <div className="panel">
       <p>We could not search just now. Check your internet connection and try again.</p>
-      <button type="button" onClick={onRetry} className="mt-2 border p-2">
+      <button type="button" onClick={onRetry} className="button mt-3">
         Try again
       </button>
     </div>
@@ -53,9 +53,9 @@ export function FailedMessage({ onRetry }: { onRetry: () => void }) {
 // Only seen when someone edits the address by hand, such as ?state=Atlantis.
 export function InvalidMessage(props: { message: string; onReset: () => void }) {
   return (
-    <div>
+    <div className="panel">
       <p>{props.message}</p>
-      <button type="button" onClick={props.onReset} className="mt-2 border p-2">
+      <button type="button" onClick={props.onReset} className="button mt-3">
         Clear filters and go to page 1
       </button>
     </div>
@@ -74,7 +74,7 @@ export function NoResults({ query, reply, onSuggestion, onClearFilters }: NoResu
 
   if (reason === "too_short") {
     return (
-      <p>
+      <p className="panel">
         That is too short to search. Type a distinctive word from the name, or at least
         4 characters of the company number.
       </p>
@@ -83,7 +83,7 @@ export function NoResults({ query, reply, onSuggestion, onClearFilters }: NoResu
 
   if (reason === "too_generic") {
     return (
-      <p>
+      <p className="panel break-words">
         Many companies have &ldquo;{query}&rdquo; in their name. Add a distinctive word
         from the name.
       </p>
@@ -92,12 +92,12 @@ export function NoResults({ query, reply, onSuggestion, onClearFilters }: NoResu
 
   if (reason === "filtered_out") {
     return (
-      <div>
+      <div className="panel">
         <p>
           {totalWithoutFilters} {totalWithoutFilters === 1 ? "match" : "matches"} outside
           your filters.
         </p>
-        <button type="button" onClick={onClearFilters} className="mt-2 border p-2">
+        <button type="button" onClick={onClearFilters} className="button mt-3">
           Clear filters
         </button>
       </div>
@@ -105,18 +105,18 @@ export function NoResults({ query, reply, onSuggestion, onClearFilters }: NoResu
   }
 
   return (
-    <div>
-      <p className="break-words">No company matches &ldquo;{query}&rdquo;.</p>
+    <div className="panel">
+      <p className="break-words font-semibold">No company matches &ldquo;{query}&rdquo;.</p>
       {suggestions.length > 0 && (
         <>
-          <p className="mt-4">Did you mean:</p>
-          <ul className="space-y-2">
+          <p className="mt-4 font-semibold">Did you mean:</p>
+          <ul>
             {suggestions.map((name) => (
               <li key={name}>
                 <button
                   type="button"
                   onClick={() => onSuggestion(name)}
-                  className="underline"
+                  className="link text-left"
                 >
                   {name}
                 </button>

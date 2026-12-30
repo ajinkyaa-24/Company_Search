@@ -12,9 +12,11 @@ export default async function Home({ searchParams }: Props) {
   const first = (name: string) => [params[name]].flat()[0] ?? "";
 
   return (
-    <main className="mx-auto max-w-3xl p-4">
-      <h1 className="text-2xl font-bold">Company search</h1>
-      <p>{getCompanies().length} companies</p>
+    <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
+      <h1 className="text-2xl font-bold text-brand sm:text-3xl">Company search</h1>
+      <p className="mt-1 mb-5 text-sm text-muted">
+        {getCompanies().length} companies, all made up for this demo
+      </p>
       <CompanySearch
         initialSearch={{
           q: first("q"),

@@ -10,7 +10,7 @@ Deadline: Friday 1 January 2027, 11:59 pm IST. One submission only.
 | 2. Search engine | Tested search code, no screen | Approved |
 | 3. API | `/api/search` works live | Approved on laptop; live check in phase 7 |
 | 4. Search page | A usable page, plain styling | Approved |
-| 5. Design and phone | Polished on phone and laptop | Not started |
+| 5. Design and phone | Polished on phone and laptop | Approved; real-phone check on the live link |
 | 6. Break it and fix it | All checks pass, README done | Not started |
 | 7. Final deploy and submit | Four working links sent | Not started |
 
@@ -222,10 +222,10 @@ Also test: every one of the 600 company numbers finds its own company, and every
 
 **Before coding:** the owner looks at filesure.in and decides the feel, one main colour, the font, and what stands out most in a result. Write those choices here:
 
-- Feel:
-- Main colour:
-- Font:
-- Most important thing in a result:
+- Feel: calm, clean and official, like a good record-keeping tool
+- Main colour: deep blue `#1D4ED8`, on white and light grey
+- Font: Inter
+- Most important thing in a result: company name, then number and date
 
 **Build**
 - Consistent spacing, type sizes and colours, set in one place

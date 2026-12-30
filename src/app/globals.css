@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+/* Every colour and the font are set here. Tailwind turns each colour into
+   classes, for example --color-brand becomes text-brand and bg-brand. */
+@theme inline {
+  --font-sans: var(--font-inter);
+
+  --color-brand: #1d4ed8;
+  --color-page: #f3f4f6; /* light grey behind everything */
+  --color-ink: #111827; /* main text */
+  --color-muted: #4b5563; /* less important text */
+  --color-line: #d1d5db; /* card borders */
+  --color-control: #6b7280; /* borders of boxes and buttons */
+  --color-highlight: #fef08a; /* the old name that matched */
+
+  /* Status labels: dark text on a pale background. */
+  --color-active: #166534;
+  --color-active-pale: #dcfce7;
+  --color-amalgamated: #3730a3;
+  --color-amalgamated-pale: #e0e7ff;
+  --color-strike-off: #991b1b;
+  --color-strike-off-pale: #fee2e2;
+  --color-liquidation: #92400e;
+  --color-liquidation-pale: #fef3c7;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink;
+  }
+
+  /* Shows keyboard users where they are. */
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Shapes used in several places. min-h-11 is 44px, comfortable for a thumb. */
+@layer components {
+  .panel {
+    @apply rounded-lg border border-line bg-white p-4;
+  }
+  .field {
+    @apply min-h-11 rounded-md border border-control bg-white px-3 py-2 text-base;
+  }
+  .button {
+    @apply min-h-11 cursor-pointer rounded-md border border-control bg-white px-4 py-2 font-medium text-brand hover:bg-page disabled:cursor-default disabled:text-muted disabled:opacity-60;
+  }
+  .link {
+    @apply min-h-11 cursor-pointer font-medium text-brand underline underline-offset-4 hover:no-underline;
+  }
+}

@@ -4,41 +4,70 @@ import { useState } from "react";
 import { formatCapital, formatDate } from "@/lib/format";
 import type { ResultItem } from "./CompanySearch";
 
+const STATUS_COLOURS: Record<string, string> = {
+  Active: "bg-active-pale text-active",
+  Amalgamated: "bg-amalgamated-pale text-amalgamated",
+  "Strike Off": "bg-strike-off-pale text-strike-off",
+  "Under Liquidation": "bg-liquidation-pale text-liquidation",
+};
+
 export function ResultCard({ company }: { company: ResultItem }) {
   return (
-    <li className="border p-4">
-      <h2 className="text-lg font-bold">{company.name}</h2>
+    <li className="panel">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <h2 className="text-lg font-bold sm:text-xl">{company.name}</h2>
+        <p
+          className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_COLOURS[company.status] ?? "bg-page"}`}
+        >
+          <span className="sr-only">Status: </span>
+          {company.status}
+        </p>
+      </div>
+
       {company.oldName && (
-        <p>
+        <p className="mt-1">
           {/* Highlighted when the old name is the reason this company is here. */}
           {company.matchedOn === "old_name" ? (
-            <mark>Formerly {company.oldName}</mark>
+            <mark className="bg-highlight px-1">Formerly {company.oldName}</mark>
           ) : (
-            <>Formerly {company.oldName}</>
+            <span className="text-muted">Formerly {company.oldName}</span>
           )}
         </p>
       )}
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4">
-        <dt>Status</dt>
-        <dd>{company.status}</dd>
-        <dt>State</dt>
-        <dd>{company.state}</dd>
-        <dt>Incorporated</dt>
-        <dd>{formatDate(company.incorporated)}</dd>
-        <dt>Company number</dt>
-        <dd>
-          {company.companyNumber} <CopyButton text={company.companyNumber} />
-        </dd>
-        <dt>Paid-up capital</dt>
-        <dd>{formatCapital(company.paidUpCapitalInr)}</dd>
+
+      {/* Fixed column widths, so numbers and dates line up from card to card. */}
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-[19rem_8rem_8rem_1fr]">
+        <Detail label="Company number" className="col-span-2 md:col-span-1">
+          <span className="flex flex-wrap items-center gap-x-2">
+            <span className="font-mono font-semibold">{company.companyNumber}</span>
+            <CopyButton text={company.companyNumber} />
+          </span>
+        </Detail>
+        <Detail label="Incorporated" className="col-span-2 md:col-span-1">
+          <span className="font-semibold">{formatDate(company.incorporated)}</span>
+        </Detail>
+        <Detail label="State">{company.state}</Detail>
+        <Detail label="Paid-up capital">{formatCapital(company.paidUpCapitalInr)}</Detail>
       </dl>
+
       {company.sameNameCount > 1 && (
-        <p className="mt-2">
+        <p className="mt-3 text-sm text-muted">
           {company.sameNameCount} companies have this exact name. Check the number and
           date.
         </p>
       )}
     </li>
+  );
+}
+
+type DetailProps = { label: string; className?: string; children: React.ReactNode };
+
+function Detail({ label, className, children }: DetailProps) {
+  return (
+    <div className={className}>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="md:flex md:min-h-11 md:items-center">{children}</dd>
+    </div>
   );
 }
 
@@ -57,8 +86,9 @@ function CopyButton({ text }: { text: string }) {
   }
 
   return (
-    <button type="button" onClick={copy} className="border px-2">
-      {label}
+    <button type="button" onClick={copy} className="link text-sm">
+      <span aria-live="polite">{label}</span>
+      <span className="sr-only"> company number {text}</span>
     </button>
   );
 }

@@ -47,6 +47,9 @@ function readAddressBar(): Search {
   };
 }
 
+const countText = (total: number) =>
+  `${total} ${total === 1 ? "company" : "companies"} found`;
+
 type Props = { initialSearch: Search; states: string[]; statuses: string[] };
 
 export function CompanySearch({ initialSearch, states, statuses }: Props) {
@@ -55,6 +58,7 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [attempt, setAttempt] = useState(1); // goes up on "Try again"
   const typingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const resultsArea = useRef<HTMLDivElement>(null);
 
   const hasFilter = Boolean(search.state || search.status);
   const tooLong = isTooLong(search.q.trim());
@@ -141,32 +145,52 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
     );
   }
 
+  // The button just pressed may disappear with the old answer. Moving the focus
+  // to the results means keyboard users do not lose their place.
+  const focusResults = () => resultsArea.current?.focus({ preventScroll: true });
+
   function searchFor(q: string) {
     setText(q);
     changeSearch({ q }, "push");
+    focusResults();
   }
 
   function goToPage(page: number) {
     changeSearch({ page: String(page) }, "push");
+    focusResults();
     window.scrollTo(0, 0);
   }
 
-  const clearFilters = () => changeSearch({ state: "", status: "" }, "push");
+  function clearFilters() {
+    changeSearch({ state: "", status: "", page: "1" }, "push");
+    focusResults();
+  }
+
+  function tryAgain() {
+    setAttempt(attempt + 1);
+    focusResults();
+  }
+
+  // One short sentence for screen readers, which read it out when it changes.
+  function announcement(): string {
+    if (tooLong) return "Your search is too long";
+    if (nothingAsked || loading || !answer) return "";
+    if (answer.kind === "failed") return "The search failed";
+    if (answer.kind === "invalid") return answer.message;
+    const { total, page } = answer.reply;
+    if (total === 0) return "No companies found";
+    return `${countText(total)}${page > 1 ? `, page ${page}` : ""}`;
+  }
 
   function renderAnswer() {
     if (tooLong) return <TooLongMessage length={[...search.q].length} />;
     if (nothingAsked) return <FirstVisit onExample={searchFor} />;
     if (!answer) return null;
     if (answer.kind === "failed") {
-      return <FailedMessage onRetry={() => setAttempt(attempt + 1)} />;
+      return <FailedMessage onRetry={tryAgain} />;
     }
     if (answer.kind === "invalid") {
-      return (
-        <InvalidMessage
-          message={answer.message}
-          onReset={() => changeSearch({ state: "", status: "", page: "1" }, "push")}
-        />
-      );
+      return <InvalidMessage message={answer.message} onReset={clearFilters} />;
     }
 
     const { reply } = answer;
@@ -182,10 +206,8 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
     }
     return (
       <>
-        <p>
-          {reply.total} {reply.total === 1 ? "company" : "companies"} found
-        </p>
-        <ul className="my-4 space-y-4">
+        <p className="font-semibold">{countText(reply.total)}</p>
+        <ul className="my-3 space-y-3">
           {reply.results.map((company) => (
             <ResultCard key={company.companyNumber} company={company} />
           ))}
@@ -202,7 +224,7 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
   return (
     <>
       <form
-        className="my-4 space-y-4"
+        className="panel space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
           changeSearch({}, "replace"); // Enter searches without waiting
@@ -220,9 +242,20 @@ export function CompanySearch({ initialSearch, states, statuses }: Props) {
       </form>
 
       {/* This line always takes up space, so the page does not jump. */}
-      <p className="h-6">{loading && "Searching…"}</p>
+      <p className="my-2 h-6 text-muted">{loading && "Searching…"}</p>
+      <p role="status" className="sr-only">
+        {announcement()}
+      </p>
       {/* While loading, the previous answer stays visible but faded. */}
-      <div className={loading ? "opacity-50" : ""}>{renderAnswer()}</div>
+      <div
+        ref={resultsArea}
+        role="region"
+        aria-label="Search results"
+        tabIndex={-1}
+        className={loading ? "opacity-60" : ""}
+      >
+        {renderAnswer()}
+      </div>
     </>
   );
 }
