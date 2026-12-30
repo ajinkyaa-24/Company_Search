@@ -1,7 +1,6 @@
 import { getStates, getStatuses } from "@/lib/companies";
+import { isTooLong, MAX_QUERY_LENGTH } from "./limits";
 import type { SearchInput } from "./search";
-
-export const MAX_QUERY_LENGTH = 100;
 
 type Validated = { input: SearchInput } | { error: string };
 
@@ -20,7 +19,7 @@ export function validateParams(params: URLSearchParams): Validated {
   const status = get("status");
   const page = get("page") || "1";
 
-  if ([...query].length > MAX_QUERY_LENGTH) {
+  if (isTooLong(query)) {
     return {
       error: `Your search is too long. Please use ${MAX_QUERY_LENGTH} characters or fewer.`,
     };
